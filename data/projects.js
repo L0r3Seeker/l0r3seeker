@@ -1,7 +1,9 @@
 export const projects = [
   {
     "id": "variable",
-    "number": "01",
+    "coverIndex": 1,
+    "subtitle": "Physics puzzle",
+    "subtitleZh": "物理解谜",
     "englishTitle": "Variable",
     "category": "FIRST-PERSON SCI-FI PHYSICS PUZZLE",
     "engine": "Godot 4",
@@ -45,7 +47,7 @@ export const projects = [
   },
   {
     "id": "minecraft",
-    "number": "02",
+    "coverIndex": 1,
     "englishTitle": "Client",
     "category": "MINECRAFT CLIENT DEVELOPMENT",
     "engine": "Java",
@@ -77,7 +79,8 @@ export const projects = [
   },
   {
     "id": "earthol",
-    "number": "03",
+    "subtitle": "Achievement atlas",
+    "subtitleZh": "成就图鉴",
     "englishTitle": "Earthol.vip",
     "category": "A PERSONAL ACHIEVEMENT ATLAS",
     "engine": "HTML · CSS · JavaScript",
@@ -100,7 +103,6 @@ export const projects = [
   },
   {
     "id": "minecraft-server",
-    "number": "04",
     "englishTitle": "MinecraftServer",
     "category": "A SHARED MINECRAFT WORLD",
     "engine": "Minecraft",

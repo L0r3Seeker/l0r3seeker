@@ -11,6 +11,7 @@ export const siteConfig = {
     { label: 'Exploration', id: 'exploration' },
     { label: 'Services', id: 'capabilities' },
     { label: 'Orbit', id: 'orbit' },
+    { label: 'Life in fragments', id: 'fragments' },
     { label: 'Contact', id: 'contact' },
   ],
   introduction: {
@@ -25,5 +26,5 @@ export const siteConfig = {
     {label:'GitHub',href:'https://github.com/L0r3Seeker',note:'L0r3Seeker on GitHub'},
     {label:'Email',href:'mailto:L0r3Seekerx@gmail.com',note:'Email L0r3Seeker'},
   ],
-  sections: ['horizon', 'about', 'projects', 'exploration', 'capabilities', 'orbit', 'contact'],
+  sections: ['horizon', 'about', 'projects', 'exploration', 'capabilities', 'orbit', 'fragments', 'contact'],
 };

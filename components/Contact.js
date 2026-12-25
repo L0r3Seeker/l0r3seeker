@@ -1,4 +1,11 @@
-import { siteConfig } from '../data/siteConfig.js';
-import { sectionLabel, arrow } from './shared.js';
-import { socialIcon } from './socialIcons.js';
-export function Contact() { return `<section id="contact" class="contact section" aria-labelledby="contact-title"><div class="contact-earth" aria-hidden="true"></div><div class="container">${sectionLabel('07','CONTACT')}<div class="contact-content"><span class="eyebrow reveal">BACK TO THE HORIZON. OPEN TO WHAT’S NEXT.</span><h2 id="contact-title" class="reveal">Let’s build something<br><span class="soft-text">meaningful.</span></h2><p class="reveal">Have an idea? Let’s make it real.</p><div class="contact-links reveal" aria-label="Social links and email">${siteConfig.contact.map(c=>`<a class="social-link" href="${c.href}" title="${c.note}" ${c.label==='Email'?'':'target="_blank" rel="noopener noreferrer"'}>${socialIcon(c.label)}<span>${c.label}</span>${arrow}</a>`).join('')}</div></div></div></section>`; }
+import { t, getLanguage } from '../i18n.js'
+const tx = (en, zh) => (getLanguage() === 'zh' ? zh : en)
+import { siteConfig } from '../data/siteConfig.js'
+import { Footer } from './Footer.js'
+import { socialIcon } from './socialIcons.js'
+const ext = (url, label) => '<a href="' + url + '" target="_blank" rel="noopener">' + label + '</a>'
+export function Contact() {
+  return `<section id="contact"><div><small class="label">Contact</small><h2>${tx('Get in touch', '保持联系')}</h2>
+ <div class="social">${siteConfig.contact.map((q) => ext(q.href, socialIcon(q.label) + t(q.label))).join('')}</div></div>
+ ${Footer()}</section>`
+}
