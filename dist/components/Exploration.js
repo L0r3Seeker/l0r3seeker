@@ -1,3 +1,6 @@
-import { explorations } from '../data/projects.js';
-import { sectionLabel } from './shared.js';
-export function Exploration() { return `<section id="exploration" class="exploration section" aria-labelledby="exploration-title"><div class="container">${sectionLabel('04','EXPLORATION')}<div class="exploration-grid"><div class="exploration-intro"><h2 id="exploration-title" class="reveal">Always <br><span class="soft-text">in orbit.</span></h2><p class="reveal">Questions, experiments, and<br>the occasional unexpected discovery.</p><div class="orbital-diagram reveal" aria-hidden="true"><div class="diagram-ring"></div><div class="diagram-ring"></div><div class="diagram-ring"></div><span class="diagram-center">+</span><span class="diagram-dot"></span></div></div><div class="timeline">${explorations.map(e=>`<details class="timeline-entry reveal"><summary><span class="timeline-node"></span><div class="timeline-meta"><span>${e.type}</span><span>${e.number}</span></div><div class="timeline-title"><h3>${e.title}</h3><span class="expand-symbol" aria-hidden="true"></span></div></summary><div class="timeline-body"><p>${e.description}</p></div></details>`).join('')}</div></div></div></section>`; }
+import { t, getLanguage } from '../i18n.js'
+const tx = (en, zh) => (getLanguage() === 'zh' ? zh : en)
+import { explorations } from '../data/projects.js'
+export function Exploration() {
+  return `<section class="block" id="exploration"><div><small class="label">Exploration</small><h2>${tx('Inside Variable', '走进《变量》')}</h2></div><div class="lines">${explorations.map((q) => '<details><summary>' + t(q.title) + '</summary><p>' + t(q.description) + '</p></details>').join('')}</div></section>`
+}

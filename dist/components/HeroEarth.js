@@ -1,5 +1,12 @@
-import { siteConfig } from '../data/siteConfig.js';
-import { down } from './shared.js';
+import { arrow } from './shared.js'
+import { t, getLanguage } from '../i18n.js'
+const tx = (en, zh) => (getLanguage() === 'zh' ? zh : en)
+
 export function HeroEarth() {
-  return `<section id="horizon" class="hero-scroll" aria-labelledby="hero-title"><div class="hero-stage"><div class="hero-content"><div class="hero-eyebrow entrance"><span class="tiny-cross">+</span>${siteConfig.role}<span class="tiny-cross">+</span></div><h1 id="hero-title" class="entrance">Beyond the <span>Horizon.</span></h1><p class="hero-tagline entrance">${siteConfig.tagline}</p></div><div class="hero-bottom"><div class="hero-index"><span class="status-dot"></span><span>01 <span class="muted">/</span> THE HORIZON</span></div><a class="scroll-prompt" href="#about"><span>SCROLL TO EXPLORE</span><span class="scroll-arrow">${down}</span></a><span class="hero-bottom-note">A LITTLE CURIOSITY. AN INFINITE HORIZON.</span></div></div></section>`;
+  return `<section id="horizon">
+ <div class="lead">
+ <h1><span>${tx('Beyond', '地平线')}</span> <span class="the">${tx('the', '')}</span> <em>${tx('Horizon', '之外')}</em></h1>
+ <p>${tx('Games, interfaces & experiments', '游戏、界面与实验')}</p><a href="#year-2026" aria-haspopup="dialog" class="annual-link">${t('2026 in review')}${arrow}</a></div>
+ <a class="scroll" href="#about"><span>${tx('Scroll', '向下滚动')}</span><svg width="16" height="32" fill="none" stroke="currentColor"><path d="M8 0v29m-5-5 5 5 5-5"/></svg></a>
+ </section>`
 }

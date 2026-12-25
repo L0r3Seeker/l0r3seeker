@@ -1,16 +1,71 @@
-import { siteConfig } from '../data/siteConfig.js';
-import { horizonMark } from './shared.js';
-import { getLanguage,setLanguage } from '../i18n.js';
+import { icons } from './icons.js'
+import { t, getLanguage } from '../i18n.js'
+const tx = (en, zh) => (getLanguage() === 'zh' ? zh : en)
+import { siteConfig } from '../data/siteConfig.js'
+import { setLanguage } from '../i18n.js'
+const ids = ['horizon', ...siteConfig.nav.map((n) => n.id)]
+const getLabels = () => [tx('Home', '首页'), ...siteConfig.nav.map((n) => t(n.label))]
+let stopped = false
+
+const motionLabel = () => (stopped ? icons.play : icons.pause) + t(stopped ? 'Resume motion' : 'Pause motion')
 export function Navbar() {
-  return `<header class="site-header"><div class="nav-inner"><a href="#horizon" class="brand" aria-label="L0r3Seeker — back to horizon">${horizonMark}<span>${siteConfig.name}</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="main-nav"><span class="menu-label">MENU</span><span class="menu-lines"><i></i><i></i></span></button><nav id="main-nav" aria-label="Main navigation">${siteConfig.nav.map((n,i)=>`<a href="${n.href||'#'+n.id}" ${n.href?'data-orbit-link':'data-nav="'+n.id+'"'}><span class="mobile-nav-number">0${i+1}</span> ${n.label}<span class="nav-dot"></span></a>`).join('')}<details class="language-menu"><summary><span>Menu</span><span aria-hidden="true">⌄</span></summary><div class="language-options" data-no-translate><span>LANGUAGE / 语言</span><button data-language="en" aria-pressed="${getLanguage()==='en'}">English <span>EN</span></button><button data-language="zh" aria-pressed="${getLanguage()==='zh'}">简体中文 <span>中</span></button></div></details></nav></div><div class="reading-progress"></div></header>`;
+  return `<header class="site-header">
+ <a class="brand" href="#horizon"><svg width="33" height="23" viewBox="0 0 38 26" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17a14.5 14.5 0 0 1 28 0M0 18Q19 13 38 18M10 22h18"/><circle cx="29.3" cy="6.8" r="2.7" fill="currentColor" stroke="none"/></svg>L0r3Seeker</a>
+
+ <button id="menu" aria-controls="main-nav" aria-expanded="false">${t('Menu')}<i></i></button></header>
+ <nav id="main-nav" hidden>${ids.map((id, i) => '<a href="#' + id + '">' + getLabels()[i] + '</a>').join('')}<div><div class="language-options" data-no-translate><button id="lang">${icons.languages}${tx('中文', 'English')}</button></div><button id="motion">${motionLabel()}</button></div></nav>`
 }
+
 export function mountNavbar() {
-  const header=document.querySelector('.site-header'),toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#main-nav');
-  const close=()=>{toggle.setAttribute('aria-expanded','false');header.classList.remove('menu-open');};
-  const onToggle=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));header.classList.toggle('menu-open',open);};
-  const onKey=e=>{if(e.key==='Escape'){close();nav.querySelector('.language-menu').open=false;toggle.focus();}};
-  const onNavigate=e=>{const language=e.target.closest('[data-language]');if(language){setLanguage(language.dataset.language);window.dispatchEvent(new Event('languagechange'));return;}if(e.target.closest('a'))close();};
-  toggle.addEventListener('click',onToggle);nav.addEventListener('click',onNavigate);nav.addEventListener('keydown',onKey);
-  const desktop=matchMedia('(min-width:801px)');desktop.addEventListener('change',close);
-  return()=>{toggle.removeEventListener('click',onToggle);nav.removeEventListener('click',onNavigate);nav.removeEventListener('keydown',onKey);desktop.removeEventListener('change',close);};
+  const toggle = document.querySelector('#menu'),
+    nav = document.querySelector('#main-nav')
+  const links = Array.from(nav.querySelectorAll('a'), (link) => ({
+    link,
+    section: document.getElementById(link.hash.slice(1)),
+  }))
+  function highlight() {
+    if (nav.hidden) return
+    const active = links.findLast(({ section }) => section.getBoundingClientRect().top <= innerHeight * 0.4)
+    for (const item of links) {
+      if (item === active) item.link.setAttribute('aria-current', 'location')
+      else item.link.removeAttribute('aria-current')
+    }
+  }
+  const open = (on) => {
+    nav.hidden = !on
+    if (on) highlight()
+    toggle.closest('header').classList.toggle('menu-open', on)
+    toggle.setAttribute('aria-expanded', on)
+  }
+  const click = (e) => {
+    if (toggle.contains(e.target)) open(nav.hidden)
+    else if (e.target.closest('#lang')) {
+      setLanguage(getLanguage() === 'zh' ? 'en' : 'zh')
+      window.dispatchEvent(new Event('languagechange'))
+      document.querySelector('#menu').focus({ preventScroll: true })
+    } else if (e.target.closest('#motion')) {
+      stopped = !stopped
+      nav.querySelector('#motion').innerHTML = motionLabel()
+      window.dispatchEvent(new CustomEvent('motiontoggle', { detail: stopped }))
+    } else if (!nav.contains(e.target) || e.target.closest('a')) open(false)
+  }
+  const close = (e) => {
+    if (e.key === 'Escape' && !nav.hidden) {
+      open(false)
+      toggle.focus()
+    }
+  }
+  const blur = (e) => {
+    if (!nav.contains(e.target) && !toggle.contains(e.target)) open(false)
+  }
+  document.addEventListener('click', click)
+  document.addEventListener('keydown', close)
+  document.addEventListener('focusin', blur)
+  window.addEventListener('scroll', highlight, { passive: true })
+  return () => {
+    window.removeEventListener('scroll', highlight)
+    document.removeEventListener('click', click)
+    document.removeEventListener('keydown', close)
+    document.removeEventListener('focusin', blur)
+  }
 }
